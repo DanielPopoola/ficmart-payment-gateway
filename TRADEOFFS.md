@@ -10,7 +10,7 @@ I implemented this gateway using some **Domain-Driven Design (DDD)** principles,
 ## 2. State Management: How and why?
 I used a **Write-Ahead Pattern** and a robust state machine to track payments.
 
-*   **Intent-First Persistence:** Every payment is saved as `PENDING` before the bank is called. This ensures that if the system crashes mid-call, I have a record to reconcile later.
+*   **Intent-First Persistence:** Every payment is saved in an intermediate state (`PENDING`, `CAPTURING`, `VOIDING`) before the bank is called. This ensures that if the system crashes mid-call, I have a record to reconcile later.
 *   **Intermediate States:** I use states like `CAPTURING`, `VOIDING`, and `REFUNDING`. These act as "signals of intent." If a background worker finds a payment stuck in `CAPTURING`, it knows exactly which operation to retry.
 *   **Domain-Level Enforcement:** State transitions are guarded within `domain/payment.go`. This prevents invalid business flows (e.g., voiding a captured payment) from ever reaching the bank.
 *   **Source of Truth:** While the gateway tracks state, the bank is the ultimate authority. I implement a **Lazy Expiration** policy with a 48-hour grace period (marking auths expired at 9 days instead of the bank’s 7) to account for distributed clock skew while still checking the bank API before a final state change.
