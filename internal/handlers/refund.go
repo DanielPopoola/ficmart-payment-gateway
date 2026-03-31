@@ -7,6 +7,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/api"
 )
 
+// RefundPayment handles POST /payments/refund.
 func (h *Handlers) RefundPayment(
 	ctx context.Context,
 	request api.RefundPaymentRequestObject,

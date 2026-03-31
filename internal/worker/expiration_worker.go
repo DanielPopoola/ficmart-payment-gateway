@@ -1,3 +1,4 @@
+// Package worker contains background jobs for retries and lifecycle maintenance.
 package worker
 
 import (
@@ -10,6 +11,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/infrastructure/persistence/postgres"
 )
 
+// ExpirationWorker periodically reconciles stale authorizations with bank state.
 type ExpirationWorker struct {
 	paymentRepo *postgres.PaymentRepository
 	bankClient  bank.BankClient
@@ -17,6 +19,7 @@ type ExpirationWorker struct {
 	logger      *slog.Logger
 }
 
+// NewExpirationWorker creates an expiration worker.
 func NewExpirationWorker(
 	paymentRepo *postgres.PaymentRepository,
 	bankClient bank.BankClient,
@@ -31,6 +34,7 @@ func NewExpirationWorker(
 	}
 }
 
+// Start begins the periodic expiration reconciliation loop.
 func (w *ExpirationWorker) Start(ctx context.Context) {
 	w.logger.Info("expiration worker started", "interval", w.interval)
 	ticker := time.NewTicker(w.interval)

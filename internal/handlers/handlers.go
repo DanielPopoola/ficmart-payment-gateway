@@ -1,3 +1,4 @@
+// Package handlers adapts HTTP/OpenAPI requests to application services.
 package handlers
 
 import (
@@ -8,7 +9,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/infrastructure/persistence/postgres"
 )
 
-// Handlers implements the OpenAPI StrictServerInterface
+// Handlers implements the OpenAPI StrictServerInterface.
 type Handlers struct {
 	authService    *services.AuthorizeService
 	captureService *services.CaptureService
@@ -18,6 +19,7 @@ type Handlers struct {
 	logger         *slog.Logger
 }
 
+// NewHandlers wires service dependencies into the OpenAPI handler implementation.
 func NewHandlers(
 	authService *services.AuthorizeService,
 	captureService *services.CaptureService,

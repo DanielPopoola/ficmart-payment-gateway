@@ -1,3 +1,4 @@
+// Package config loads and validates runtime configuration values.
 package config
 
 import (
@@ -12,6 +13,7 @@ import (
 	"github.com/knadh/koanf/providers/env"
 )
 
+// Config is the root configuration model for the service.
 type Config struct {
 	Primary    Primary        `koanf:"primary"`
 	Server     ServerConfig   `koanf:"server"`
@@ -22,15 +24,18 @@ type Config struct {
 	Worker     WorkerConfig   `koanf:"worker"`
 }
 
+// WorkerConfig configures background workers.
 type WorkerConfig struct {
 	Interval  time.Duration `koanf:"interval" validate:"required"`
 	BatchSize int           `koanf:"batch_size" validate:"required"`
 }
 
+// Primary contains worker scheduling intervals.
 type Primary struct {
 	Env string `koanf:"env" validate:"required"`
 }
 
+// ServerConfig contains HTTP server settings.
 type ServerConfig struct {
 	Port         string        `koanf:"port" validate:"required"`
 	ReadTimeout  time.Duration `koanf:"read_timeout" validate:"required"`
@@ -38,6 +43,7 @@ type ServerConfig struct {
 	IdleTimeout  time.Duration `koanf:"idle_timeout" validate:"required"`
 }
 
+// DatabaseConfig stores PostgreSQL connection and pool settings.
 type DatabaseConfig struct {
 	Host            string        `koanf:"host" validate:"required"`
 	Port            int           `koanf:"port" validate:"required"`
@@ -51,21 +57,25 @@ type DatabaseConfig struct {
 	ConnMaxIdleTime time.Duration `koanf:"conn_max_idle_time" validate:"required"`
 }
 
+// BankConfig stores upstream bank API settings.
 type BankConfig struct {
 	BankBaseURL     string        `koanf:"bank_base_url" validate:"required"`
 	BankConnTimeout time.Duration `koanf:"bank_conn_timeout" validate:"required"`
 }
 
+// RetryConfig defines retry behavior for transient bank failures.
 type RetryConfig struct {
 	BaseDelay  int32 `koanf:"base_delay" validate:"required"`
 	MaxRetries int32 `koanf:"max_retries" validate:"required"`
 	MaxBackoff int32 `koanf:"max_backoff" validate:"required"`
 }
 
+// LoggerConfig configures structured logging.
 type LoggerConfig struct {
 	Level string `koanf:"level"`
 }
 
+// LoadConfig reads configuration from file and environment variables.
 func LoadConfig() (*Config, error) {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
 		Level: slog.LevelError,

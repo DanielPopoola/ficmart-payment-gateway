@@ -10,6 +10,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/infrastructure/persistence/postgres"
 )
 
+// CaptureService coordinates the capture flow for previously authorized payments.
 type CaptureService struct {
 	paymentRepo     *postgres.PaymentRepository
 	idempotencyRepo *postgres.IdempotencyRepository
@@ -17,6 +18,7 @@ type CaptureService struct {
 	db              *postgres.DB
 }
 
+// NewCaptureService builds a CaptureService with persistence and bank dependencies.
 func NewCaptureService(
 	paymentRepo *postgres.PaymentRepository,
 	idempotencyRepo *postgres.IdempotencyRepository,
@@ -31,6 +33,7 @@ func NewCaptureService(
 	}
 }
 
+// Capture transitions a payment to captured by invoking the bank and then persisting the result.
 func (s *CaptureService) Capture(ctx context.Context, paymentID, idempotencyKey string) (*domain.Payment, error) {
 	requestHash := ComputeHash(paymentID)
 

@@ -13,14 +13,17 @@ import (
 
 var ErrPaymentNotFound = errors.New("payment not found")
 
+// PaymentRepository persists and queries payment aggregates.
 type PaymentRepository struct {
 	db *DB
 }
 
+// NewPaymentRepository creates a payment repository for db.
 func NewPaymentRepository(db *DB) *PaymentRepository {
 	return &PaymentRepository{db: db}
 }
 
+// Create inserts a new payment row.
 func (r *PaymentRepository) Create(ctx context.Context, tx pgx.Tx, payment *domain.Payment) error {
 	query := `
 		INSERT INTO payments (
@@ -143,6 +146,7 @@ func (r *PaymentRepository) FindExpiredAuthorizations(ctx context.Context, cutof
 	return scanPayments(rows)
 }
 
+// Update writes mutable payment fields and state to storage.
 func (r *PaymentRepository) Update(ctx context.Context, tx pgx.Tx, payment *domain.Payment) error {
 	query := `
 		UPDATE payments

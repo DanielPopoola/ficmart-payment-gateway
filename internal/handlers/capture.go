@@ -7,6 +7,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/api"
 )
 
+// CapturePayment handles POST /payments/capture.
 func (h *Handlers) CapturePayment(
 	ctx context.Context,
 	request api.CapturePaymentRequestObject,

@@ -10,6 +10,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/infrastructure/persistence/postgres"
 )
 
+// VoidService coordinates voiding an existing authorization.
 type VoidService struct {
 	paymentRepo     *postgres.PaymentRepository
 	idempotencyRepo *postgres.IdempotencyRepository
@@ -17,6 +18,7 @@ type VoidService struct {
 	db              *postgres.DB
 }
 
+// NewVoidService builds a VoidService with required persistence and bank dependencies.
 func NewVoidService(
 	paymentRepo *postgres.PaymentRepository,
 	idempotencyRepo *postgres.IdempotencyRepository,
@@ -31,6 +33,7 @@ func NewVoidService(
 	}
 }
 
+// Void transitions an authorized payment to voided by calling the bank and persisting the final state.
 func (s *VoidService) Void(ctx context.Context, paymentID, idempotencyKey string) (*domain.Payment, error) {
 	requestHash := ComputeHash(paymentID)
 

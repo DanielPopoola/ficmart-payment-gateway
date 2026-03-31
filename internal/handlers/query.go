@@ -7,6 +7,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/api"
 )
 
+// GetPaymentByID handles GET /payments/{paymentID}.
 func (h *Handlers) GetPaymentByID(
 	ctx context.Context,
 	request api.GetPaymentByIDRequestObject,
@@ -31,6 +32,7 @@ func (h *Handlers) GetPaymentByID(
 
 }
 
+// GetPaymentsByCustomer handles GET /payments/customer/{customerID}.
 func (h *Handlers) GetPaymentsByCustomer(
 	ctx context.Context,
 	request api.GetPaymentsByCustomerRequestObject,
@@ -56,6 +58,7 @@ func (h *Handlers) GetPaymentsByCustomer(
 	}, nil
 }
 
+// GetPaymentByOrder handles GET /payments/order/{orderID}.
 func (h *Handlers) GetPaymentByOrder(
 	ctx context.Context,
 	request api.GetPaymentByOrderRequestObject,

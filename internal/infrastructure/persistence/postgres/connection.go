@@ -1,3 +1,4 @@
+// Package postgres contains PostgreSQL-backed repository implementations.
 package postgres
 
 import (
@@ -10,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// DB wraps a pgx pool with shared infrastructure helpers.
 type DB struct {
 	*pgxpool.Pool
 	logger *slog.Logger
@@ -53,6 +55,7 @@ func Connect(ctx context.Context, cfg *config.DatabaseConfig, logger *slog.Logge
 	}, nil
 }
 
+// Close gracefully closes the underlying connection pool.
 func (db *DB) Close() {
 	db.logger.Info("closing database connection pool")
 	db.Pool.Close()

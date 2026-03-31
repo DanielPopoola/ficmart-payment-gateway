@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
+// ToAPIPayment converts a domain payment to the generated API response model.
 func ToAPIPayment(p *domain.Payment) (api.Payment, error) {
 	parsedID, err := uuid.Parse(p.ID)
 	if err != nil {
@@ -60,6 +61,7 @@ func ToAPIPayment(p *domain.Payment) (api.Payment, error) {
 	return apiPayment, nil
 }
 
+// ToAPIPayments converts a slice of domain payments to API models.
 func ToAPIPayments(payments []*domain.Payment) ([]api.Payment, error) {
 	apiPayments := make([]api.Payment, 0, len(payments))
 	for _, p := range payments {
@@ -72,6 +74,7 @@ func ToAPIPayments(payments []*domain.Payment) ([]api.Payment, error) {
 	return apiPayments, nil
 }
 
+// BuildErrorResponse maps an internal error to a normalized API error payload.
 func BuildErrorResponse(err error) (int, api.ErrorResponse) {
 	statusCode := application.ToHTTPStatus(err)
 	errorCode := application.ToErrorCode(err)

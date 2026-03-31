@@ -1,4 +1,4 @@
-// Concrete implementation client of the bank client interface
+// Package bank provides clients and DTOs for the external bank gateway.
 package bank
 
 import (
@@ -12,6 +12,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/config"
 )
 
+// BankClient defines the upstream bank operations used by the application services.
 type BankClient interface {
 	Authorize(ctx context.Context, req AuthorizationRequest, idempotencyKey string) (*AuthorizationResponse, error)
 	Capture(ctx context.Context, req CaptureRequest, idempotencyKey string) (*CaptureResponse, error)
@@ -21,11 +22,13 @@ type BankClient interface {
 	GetAuthorization(ctx context.Context, authID string) (*AuthorizationResponse, error)
 }
 
+// HTTPBankClient is the default BankClient backed by net/http.
 type HTTPBankClient struct {
 	baseURL    string
 	httpClient *http.Client
 }
 
+// NewBankClient creates a bank HTTP client from runtime configuration.
 func NewBankClient(cfg config.BankConfig) BankClient {
 	return &HTTPBankClient{
 		baseURL: cfg.BankBaseURL,
@@ -35,26 +38,31 @@ func NewBankClient(cfg config.BankConfig) BankClient {
 	}
 }
 
+// Authorize calls the bank authorization endpoint.
 func (c *HTTPBankClient) Authorize(ctx context.Context, req AuthorizationRequest, idempotencyKey string) (*AuthorizationResponse, error) {
 	url := fmt.Sprintf("%s/api/v1/authorizations", c.baseURL)
 	return sendRequest[AuthorizationRequest, AuthorizationResponse](c, ctx, http.MethodPost, url, &req, idempotencyKey)
 }
 
+// Capture calls the bank capture endpoint.
 func (c *HTTPBankClient) Capture(ctx context.Context, req CaptureRequest, idempotencyKey string) (*CaptureResponse, error) {
 	url := fmt.Sprintf("%s/api/v1/captures", c.baseURL)
 	return sendRequest[CaptureRequest, CaptureResponse](c, ctx, http.MethodPost, url, &req, idempotencyKey)
 }
 
+// Void calls the bank void endpoint.
 func (c *HTTPBankClient) Void(ctx context.Context, req VoidRequest, idempotencyKey string) (*VoidResponse, error) {
 	url := fmt.Sprintf("%s/api/v1/voids", c.baseURL)
 	return sendRequest[VoidRequest, VoidResponse](c, ctx, http.MethodPost, url, &req, idempotencyKey)
 }
 
+// Refund calls the bank refund endpoint.
 func (c *HTTPBankClient) Refund(ctx context.Context, req RefundRequest, idempotencyKey string) (*RefundResponse, error) {
 	url := fmt.Sprintf("%s/api/v1/refunds", c.baseURL)
 	return sendRequest[RefundRequest, RefundResponse](c, ctx, http.MethodPost, url, &req, idempotencyKey)
 }
 
+// GetAuthorization fetches authorization details by bank authorization ID.
 func (c *HTTPBankClient) GetAuthorization(ctx context.Context, authID string) (*AuthorizationResponse, error) {
 	url := fmt.Sprintf("%s/api/v1/authorizations/%s", c.baseURL, authID)
 	return sendRequest[any, AuthorizationResponse](c, ctx, http.MethodGet, url, nil, "")

@@ -10,6 +10,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/infrastructure/persistence/postgres"
 )
 
+// RefundService coordinates refund processing for captured payments.
 type RefundService struct {
 	paymentRepo     *postgres.PaymentRepository
 	idempotencyRepo *postgres.IdempotencyRepository
@@ -17,6 +18,7 @@ type RefundService struct {
 	db              *postgres.DB
 }
 
+// NewRefundService builds a RefundService with required collaborators.
 func NewRefundService(
 	paymentRepo *postgres.PaymentRepository,
 	idempotencyRepo *postgres.IdempotencyRepository,
@@ -31,6 +33,7 @@ func NewRefundService(
 	}
 }
 
+// Refund transitions a captured payment to refunded and stores the resulting response for idempotency.
 func (s *RefundService) Refund(ctx context.Context, paymentID, idempotencyKey string) (*domain.Payment, error) {
 	requestHash := ComputeHash(paymentID)
 

@@ -12,14 +12,17 @@ import (
 var ErrDuplicateIdempotencyKey = errors.New("duplicate transaction")
 var ErrIdempotencyMismatch = errors.New("idempotency key mismatch")
 
+// IdempotencyRepository persists idempotency locks and cached responses.
 type IdempotencyRepository struct {
 	db *DB
 }
 
+// NewIdempotencyRepository creates an IdempotencyRepository bound to db.
 func NewIdempotencyRepository(db *DB) *IdempotencyRepository {
 	return &IdempotencyRepository{db: db}
 }
 
+// AcquireLock inserts a lock row for an idempotent request.
 func (r *IdempotencyRepository) AcquireLock(ctx context.Context, tx pgx.Tx, key, paymentID, requestHash string) error {
 	query := `
 		INSERT INTO idempotency_keys (key, payment_id, request_hash, locked_at)
@@ -37,6 +40,7 @@ func (r *IdempotencyRepository) AcquireLock(ctx context.Context, tx pgx.Tx, key,
 	return nil
 }
 
+// FindByKey retrieves an idempotency key record, or nil if it does not exist.
 func (r *IdempotencyRepository) FindByKey(ctx context.Context, key string) (*IdempotencyKey, error) {
 	query := `
         SELECT key, payment_id, request_hash, locked_at, response_payload
@@ -63,6 +67,7 @@ func (r *IdempotencyRepository) FindByKey(ctx context.Context, key string) (*Ide
 	return &i, nil
 }
 
+// StoreResponse saves the serialized response payload for a completed idempotent request.
 func (r *IdempotencyRepository) StoreResponse(ctx context.Context, tx pgx.Tx, key string, responsePayload []byte) error {
 	query := `
 		UPDATE idempotency_keys
@@ -77,6 +82,7 @@ func (r *IdempotencyRepository) StoreResponse(ctx context.Context, tx pgx.Tx, ke
 	return nil
 }
 
+// ReleaseLock clears the in-flight lock marker for an idempotency key.
 func (r *IdempotencyRepository) ReleaseLock(ctx context.Context, tx pgx.Tx, key string) error {
 	query := `
         UPDATE idempotency_keys
