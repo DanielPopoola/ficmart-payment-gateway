@@ -8,6 +8,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/application/services"
 )
 
+// AuthorizePayment handles POST /payments/authorize.
 func (h *Handlers) AuthorizePayment(
 	ctx context.Context,
 	request api.AuthorizePaymentRequestObject,

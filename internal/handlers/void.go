@@ -7,6 +7,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/api"
 )
 
+// VoidPayment handles POST /payments/void.
 func (h *Handlers) VoidPayment(
 	ctx context.Context,
 	request api.VoidPaymentRequestObject,

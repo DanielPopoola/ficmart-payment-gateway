@@ -1,3 +1,4 @@
+// Package application defines cross-service application errors and mappings.
 package application
 
 import (
@@ -6,6 +7,7 @@ import (
 	"net/http"
 )
 
+// ServiceError represents a business/application error with an HTTP mapping.
 type ServiceError struct {
 	Code       string
 	Message    string
@@ -13,6 +15,7 @@ type ServiceError struct {
 	Err        error
 }
 
+// Error returns the human-readable error string.
 func (e *ServiceError) Error() string {
 	if e.Err != nil {
 		return fmt.Sprintf("%s: %v", e.Message, e.Err)
@@ -20,6 +23,7 @@ func (e *ServiceError) Error() string {
 	return e.Message
 }
 
+// Unwrap exposes the wrapped root cause, when available.
 func (e *ServiceError) Unwrap() error {
 	return e.Err
 }
@@ -35,6 +39,7 @@ const (
 	ErrCodePaymentExpired      = "PAYMENT_EXPIRED"
 )
 
+// NewIdempotencyMismatchError reports when the same idempotency key is reused for a different request.
 func NewIdempotencyMismatchError() *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodeIdempotencyMismatch,
@@ -43,6 +48,7 @@ func NewIdempotencyMismatchError() *ServiceError {
 	}
 }
 
+// NewRequestProcessingError reports that a duplicate request is still in-flight.
 func NewRequestProcessingError() *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodeRequestProcessing,
@@ -51,6 +57,7 @@ func NewRequestProcessingError() *ServiceError {
 	}
 }
 
+// NewTimeoutError reports that waiting for idempotent completion exceeded the timeout window.
 func NewTimeoutError() *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodeTimeout,
@@ -59,6 +66,7 @@ func NewTimeoutError() *ServiceError {
 	}
 }
 
+// NewInternalError wraps unexpected infrastructure/runtime failures.
 func NewInternalError(err error) *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodeInternal,
@@ -68,6 +76,7 @@ func NewInternalError(err error) *ServiceError {
 	}
 }
 
+// NewInvalidInputError wraps input validation failures.
 func NewInvalidInputError(err error) *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodeInvalidInput,
@@ -76,6 +85,7 @@ func NewInvalidInputError(err error) *ServiceError {
 	}
 }
 
+// NewInvalidStateError reports an operation attempted in the wrong payment state.
 func NewInvalidStateError(err error) *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodeInvalidState,
@@ -85,6 +95,7 @@ func NewInvalidStateError(err error) *ServiceError {
 	}
 }
 
+// NewInvalidTransitionError reports an invalid payment state transition.
 func NewInvalidTransitionError(err error) *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodeInvalidTransition,
@@ -94,6 +105,7 @@ func NewInvalidTransitionError(err error) *ServiceError {
 	}
 }
 
+// NewPaymentExpiredError reports operations attempted on an expired authorization.
 func NewPaymentExpiredError(err error) *ServiceError {
 	return &ServiceError{
 		Code:       ErrCodePaymentExpired,
@@ -103,6 +115,7 @@ func NewPaymentExpiredError(err error) *ServiceError {
 	}
 }
 
+// IsServiceError extracts a ServiceError from err when present.
 func IsServiceError(err error) (*ServiceError, bool) {
 	var svcErr *ServiceError
 	ok := errors.As(err, &svcErr)

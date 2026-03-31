@@ -1,3 +1,4 @@
+// Package middleware provides reusable HTTP middleware for the gateway server.
 package middleware
 
 import (
@@ -16,6 +17,7 @@ func (rw *responseWriter) WriteHeader(code int) {
 	rw.ResponseWriter.WriteHeader(code)
 }
 
+// Logging logs request metadata and duration for every handled request.
 func Logging(logger *slog.Logger) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -10,12 +10,14 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/config"
 )
 
+// RetryBankClient decorates another BankClient with retry/backoff behavior.
 type RetryBankClient struct {
 	inner      BankClient
 	baseDelay  time.Duration
 	maxRetries int
 }
 
+// NewRetryBankClient wraps a BankClient with retry policy from configuration.
 func NewRetryBankClient(inner BankClient, cfg config.RetryConfig) BankClient {
 	return &RetryBankClient{
 		inner:      inner,
@@ -68,6 +70,7 @@ func (r *RetryBankClient) Refund(ctx context.Context, req RefundRequest, idempot
 	)
 }
 
+// GetAuthorization calls the underlying client with retry logic.
 func (r *RetryBankClient) GetAuthorization(ctx context.Context, authID string) (*AuthorizationResponse, error) {
 	return retry(
 		r,

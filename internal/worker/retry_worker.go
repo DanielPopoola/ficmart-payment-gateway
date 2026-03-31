@@ -11,6 +11,7 @@ import (
 	"github.com/DanielPopoola/ficmart-payment-gateway/internal/infrastructure/persistence/postgres"
 )
 
+// RetryWorker resumes stuck in-progress payment operations.
 type RetryWorker struct {
 	paymentRepo     *postgres.PaymentRepository
 	idempotencyRepo *postgres.IdempotencyRepository
@@ -23,6 +24,7 @@ type RetryWorker struct {
 	logger          *slog.Logger
 }
 
+// NewRetryWorker constructs a RetryWorker with retry and scheduling configuration.
 func NewRetryWorker(
 	paymentRepo *postgres.PaymentRepository,
 	idempotencyRepo *postgres.IdempotencyRepository,
@@ -47,6 +49,7 @@ func NewRetryWorker(
 	}
 }
 
+// Start begins the worker loop for retrying stuck operations and timing out stale pending records.
 func (w *RetryWorker) Start(ctx context.Context) {
 	ticker := time.NewTicker(w.interval)
 	defer ticker.Stop()
@@ -73,6 +76,7 @@ type stuckPayment struct {
 	idempotencyKey string
 }
 
+// ProcessRetries scans for retryable stuck payments and attempts to resume each one.
 func (w *RetryWorker) ProcessRetries(ctx context.Context) error {
 	query := `
 		SELECT p.id, p.status, i.key
